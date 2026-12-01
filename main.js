@@ -8,6 +8,7 @@ import { createCompare } from "./compare.js";
 import { createFields, buildProgramScales } from "./fields.js";
 import { createTour } from "./tour.js";
 import { createStory } from "./story.js";
+import { LEGEND, renderLegend } from "./legend.js";
 
 const num = (v) => (v === "" || v == null ? null : +v);
 
@@ -111,21 +112,17 @@ function buildControls(data, resetAll) {
   });
 }
 
-/** Panel 1 legend: sector colors (with counts for the current filters) + how to interact. */
-function updateSplomLegend(data) {
-  const visible = data.filter(isVisible);
-  const counts = d3.rollup(visible, (v) => v.length, (d) => d.sector);
-  d3.select("#splom-legend").html(`
-    <div class="legend-title">Type of college</div>
-    <ul class="legend-list">
-      ${SECTORS.map((s) => `
-        <li class="${state.filters.sectors.has(s.key) ? "" : "off"}">
-          <span class="swatch" style="background:var(${s.cssVar})"></span>${s.label}
-          <span class="legend-count">${(counts.get(s.key) || 0).toLocaleString()}</span>
-        </li>`).join("")}
-      <li><span class="swatch swatch-dim"></span>Not selected</li>
-      <li><span class="swatch swatch-ring"></span>Pinned college</li>
-    </ul>`);
+/**
+ * One-line legends above plots 1 and 2. They show only what is on screen:
+ * the college types the filters allow, grey dots only while a selection
+ * exists, and the best-deals line only when it is switched on.
+ */
+function updateLegends() {
+  const sectors = LEGEND.sectors().filter((it, i) => state.filters.sectors.has(SECTORS[i].key));
+  const selection = state.brushed ? [LEGEND.notSelected] : [];
+  const frontierOn = d3.select("#pareto-toggle").property("checked");
+  renderLegend(document.getElementById("legend-1"), [[...sectors, ...selection], [LEGEND.pinned], [LEGEND.histBars]]);
+  renderLegend(document.getElementById("legend-2"), [[...sectors, ...selection], [LEGEND.pinned], frontierOn ? [LEGEND.frontier] : []]);
 }
 
 // ------------------------------------------- Viz 2 controls (metric pair)
@@ -155,7 +152,10 @@ function buildPairControls(focused) {
     setActivePair([ny === x ? y : x, ny]);
   });
 
-  d3.select("#pareto-toggle").on("change", (e) => focused.setShowFrontier(e.target.checked));
+  d3.select("#pareto-toggle").on("change", (e) => {
+    focused.setShowFrontier(e.target.checked);
+    updateLegends();
+  });
 
   const sync = () => {
     presets.attr("aria-pressed", (p) => samePair(p.pair, state.activePair));
@@ -265,6 +265,7 @@ async function initFields(data, tooltip) {
     collegeSelect: "#college-select",
     collegeWrap: "#college-select-wrap",
     instToggle: "#inst-toggle",
+    legend: "#legend-4",
     note: "#fields-note",
   }, {
     tooltip,
@@ -307,6 +308,7 @@ async function init() {
   const setFrontier = (on) => {
     d3.select("#pareto-toggle").property("checked", on);
     focused.setShowFrontier(on);
+    updateLegends();
   };
   // Reset: back to the starting view (used by the Reset button and the example)
   const resetAll = () => {
@@ -322,7 +324,7 @@ async function init() {
   buildControls(data, resetAll);
   buildPairControls(focused);
 
-  const refresh = () => { updateStatus(data); updateBrushTable(data); updateSplomLegend(data); };
+  const refresh = () => { updateStatus(data); updateBrushTable(data); updateLegends(); };
   on("filters", refresh);
   on("brushed", refresh);
   on("pinned", () => { updatePinnedPanel(byId); updateBrushTable(data); });

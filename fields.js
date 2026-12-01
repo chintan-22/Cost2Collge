@@ -15,6 +15,7 @@
 // colored here and the rest are greyed; hover rings the college everywhere.
 
 import { SECTORS } from "./config.js";
+import { LEGEND, renderLegend } from "./legend.js";
 import { state, on, isVisible, setHovered, togglePin, setSelectedField } from "./state.js";
 
 const MARGIN = { top: 18, right: 28, bottom: 54, left: 72 };
@@ -191,6 +192,7 @@ export function createFields(container, programs, scales, ui, { tooltip, onMessa
     drawMedians();
     drawMarks(animate);
     drawWithinLabels();
+    drawLegend();
     updateHover();
     writeNote();
   }
@@ -266,6 +268,21 @@ export function createFields(container, programs, scales, ui, { tooltip, onMessa
       .attr("x1", (l) => x(l.inst.median_debt)).attr("y1", (l) => y(l.inst.median_earnings_5yr))
       .attr("x2", (l) => (l.p ? shortenTowards(l, 9).x : 0)).attr("y2", (l) => (l.p ? shortenTowards(l, 9).y : 0));
     if (animate) gLinks.interrupt().style("opacity", 0).transition().delay(DURATION).duration(200).style("opacity", 1);
+  }
+
+  // one-line legend above the chart; it follows the mode and toggle
+  function drawLegend() {
+    const el = ui.legend && document.querySelector(ui.legend);
+    const sectorItems = LEGEND.sectors();
+    if (mode === "within") {
+      const i = SECTORS.findIndex((s) => s.key === instById.get(withinCollege)?.sector);
+      const major = { icon: i >= 0 ? sectorItems[i].icon : LEGEND.major.icon, text: LEGEND.major.text };
+      renderLegend(el, [[major], showInstitution ? [LEGEND.collegeOverall] : []]);
+      return;
+    }
+    const sectors = sectorItems.filter((it, i) => state.filters.sectors.has(SECTORS[i].key));
+    const selection = state.brushed ? [LEGEND.notSelected] : [];
+    renderLegend(el, [[...sectors, ...selection], [LEGEND.pinned], showInstitution ? [LEGEND.arrow] : []]);
   }
 
   // "within" mode: name every major when there are few enough to read

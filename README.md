@@ -2,7 +2,7 @@
 
 **Picking a college? Look past the price tag.** An interactive website that shows what students pay, borrow and earn at U.S. colleges, lets you compare your favorites side by side, and checks how your major pays.
 
-**Live site:** _coming soon_ <!-- replace with the deployed link -->
+**Live site:** https://cost2college.netlify.app/
 
 This repository contains:
 
@@ -74,6 +74,7 @@ Shared controls in the header: **State**, **Type of college**, **Size** and **Ma
 ### Help for first-time users
 
 - **How to use**: a 4-step guided tour of the page. It opens by itself on a visitor's first visit (remembered in the browser) and can be reopened from the header.
+- **Legends**: a one-line legend above every plot explains the colors, pinned colleges and other marks right where people look. It updates with the view, for example showing the best-deals line only when it's on.
 - **How to read this**: a collapsible, plain-language guide on every plot.
 - **Try an example**: a step-by-step walkthrough with real data. A Texas student who wants a big university and plans to study mechanical engineering goes from 1,911 colleges to a shortlist. Each step sets the filters, pins and major automatically. The numbers in its text were checked against the data files; re-check them in `story.js` if the data is updated.
 
@@ -92,6 +93,7 @@ Cost2Collge/
 ├── focused.js                          # Plot 2 — zoom in on one trade-off
 ├── compare.js                          # Plot 3 — compare your shortlist
 ├── fields.js                           # Plot 4 — check your major
+├── legend.js                           # one-line legend shown above each plot
 ├── tour.js                             # first-visit guided tour ("How to use")
 ├── story.js                            # interactive example walkthrough ("Try an example")
 ├── serve.py                            # local no-cache web server
@@ -452,6 +454,7 @@ splom.js
 focused.js
 compare.js
 fields.js
+legend.js
 tour.js
 story.js
 serve.py
