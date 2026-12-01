@@ -5,6 +5,8 @@
 // and any time from the "How to use" button.
 
 const SEEN_KEY = "c2c-tour-seen";
+// keep cards out of the bottom strip, where hosts like Netlify place a badge
+const BOTTOM_SAFE = 72;
 
 const STEPS = [
   {
@@ -114,11 +116,11 @@ export function createTour({ onTryExample } = {}) {
     // card: below the target if it fits, else above, else inside its top-right corner
     let x = Math.min(Math.max(16, r.left), vw - cw - 16);
     let y;
-    if (r.bottom + 12 + ch < vh - 8) y = r.bottom + 12;
+    if (r.bottom + 12 + ch < vh - BOTTOM_SAFE) y = r.bottom + 12;
     else if (r.top - 12 - ch > 8) y = r.top - 12 - ch;
     else {
       x = Math.min(Math.max(16, r.right - cw - 16), vw - cw - 16);
-      y = Math.min(Math.max(16, top + 16), vh - ch - 16);
+      y = Math.min(Math.max(16, top + 16), vh - ch - BOTTOM_SAFE);
     }
     card.style.left = `${x}px`;
     card.style.top = `${y}px`;

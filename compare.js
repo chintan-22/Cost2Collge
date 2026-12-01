@@ -11,6 +11,7 @@
 
 import { METRICS } from "./config.js";
 import { state, on, isVisible, setHovered } from "./state.js";
+import { LEGEND, renderLegend } from "./legend.js";
 
 let LABEL_W = 150; // narrower on phones (set in render)
 const RIGHT = 24;
@@ -37,7 +38,8 @@ export function createCompare(container, data, scales, { tooltip } = {}) {
   const empty = root.append("p").attr("class", "empty");
   const svg = root.append("svg").attr("class", "compare-svg").attr("role", "img")
     .attr("aria-label", "Aligned dot plot comparing pinned colleges on four metrics");
-  const legend = root.append("div").attr("class", "compare-legend");
+  // one-line legend above the chart (in index.html)
+  const legend = d3.select("#legend-3");
   const tableWrap = root.append("div").attr("class", "table-scroll compare-table");
 
   function render() {
@@ -125,10 +127,7 @@ export function createCompare(container, data, scales, { tooltip } = {}) {
       dots.select("text").text((it) => state.pinned.indexOf(it.d.UNITID) + 1);
     });
 
-    legend.html(`
-      <span class="c-key"><span class="c-key-band"></span>Middle 50% of the ${visible.length.toLocaleString()} colleges matching the filters</span>
-      <span class="c-key"><span class="c-key-median"></span>Median</span>
-      <span class="c-key"><span class="c-key-dot">1</span>Pinned college</span>`);
+    renderLegend(legend.node(), [[LEGEND.pinnedDot], [LEGEND.band, LEGEND.median]]);
 
     renderTable(pinned, rows);
   }
